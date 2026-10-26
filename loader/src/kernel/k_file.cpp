@@ -239,7 +239,9 @@ NTSTATUS open_common(const char *what, HANDLE *FileHandle, ACCESS_MASK access, X
         }
     }
     ACCESS_MASK a = access;
-    uint32_t d = disp, o = opts & ~OPT_NO_INTERMEDIATE_BUFFERING, sh = share;
+    // FILE_OPEN_FOR_FREE_SPACE_QUERY (0x800000) only asks for a handle to query free space with, which NtQueryVolumeInformationFile
+    // answers from the mount; Wine need not take it
+    uint32_t d = disp, o = opts & ~(OPT_NO_INTERMEDIATE_BUFFERING | 0x800000u), sh = share;
     if (r.raw_volume && r.mount->partition >= 0) {
         // Raw hard disk device (Partition0 = whole disk with the cache-partition table at sector 4, or a
         // partition opened for formatting). Backed by a host file that grows as sectors are written;
@@ -409,8 +411,24 @@ NTSTATUS __stdcall NtReadFile(HANDLE FileHandle, HANDLE Event, void *ApcRoutine,
 NTSTATUS __stdcall NtWriteFile(HANDLE FileHandle, HANDLE Event, void *ApcRoutine, void *ApcContext, XIO_STATUS_BLOCK *IoStatusBlock,
                                void *Buffer, uint32_t Length, LARGE_INTEGER *ByteOffset)
 {
-    NTSTATUS s = host::NtWriteFile(FileHandle, Event, ApcRoutine, ApcContext, (host::IO_STATUS_BLOCK *)IoStatusBlock, Buffer, Length,
-                                   ByteOffset, nullptr);
+    NTSTATUS s;
+    if (!ApcRoutine) {
+        // The saves (Perfil, SaveMeta.xbx) are written through asynchronous handles. Windows finishes such a write at
+        // once; Wine (Proton, Steam Deck) may leave it pending and signal the handle in its own way, and the game
+        // waited for good. Finish it here and hand the game a completed write.
+        static thread_local HANDLE s_ev = CreateEventW(nullptr, TRUE, FALSE, nullptr);
+        ResetEvent(s_ev);
+        host::IO_STATUS_BLOCK hio{};
+        s = host::NtWriteFile(FileHandle, s_ev, nullptr, nullptr, &hio, Buffer, Length, ByteOffset, nullptr);
+        if (s == XSTATUS_PENDING) {
+            WaitForSingleObject(s_ev, INFINITE);
+            s = hio.Status;
+        }
+        complete(IoStatusBlock, s, NT_OK(s) ? (uint32_t)hio.Information : 0, Event);
+    } else {
+        s = host::NtWriteFile(FileHandle, Event, ApcRoutine, ApcContext, (host::IO_STATUS_BLOCK *)IoStatusBlock, Buffer, Length,
+                              ByteOffset, nullptr);
+    }
     KTRACE("%p '%s', ev %p, apc %p, %p, len 0x%x, off %lld) -> 0x%08x (", FileHandle, handle_desc(FileHandle).c_str(), Event,
            ApcRoutine, Buffer, Length, ByteOffset ? ByteOffset->QuadPart : -1LL, s);
     if (!NT_OK(s) && s != XSTATUS_PENDING) logf("[k] NtWriteFile('%s') failed 0x%08x", handle_desc(FileHandle).c_str(), s);
@@ -498,7 +516,8 @@ NTSTATUS __stdcall NtQueryVolumeInformationFile(HANDLE FileHandle, XIO_STATUS_BL
         // FATX-like numbers: 16 KB clusters, capped at the partition size.
         uint64_t total = kPartitions[part].size;
         ULARGE_INTEGER free_host{};
-        GetDiskFreeSpaceExW(hi.mount->host.c_str(), &free_host, nullptr, nullptr);
+        // a failed query (seen as a full memory unit, the save waits) counts as a free partition
+        if (!GetDiskFreeSpaceExW(hi.mount->host.c_str(), &free_host, nullptr, nullptr)) free_host.QuadPart = total;
         uint64_t avail = free_host.QuadPart < total ? free_host.QuadPart : total;
         uint32_t need = FsInformationClass == 3 ? 24 : 32;
         if (Length < need) return XSTATUS_BUFFER_TOO_SMALL;
