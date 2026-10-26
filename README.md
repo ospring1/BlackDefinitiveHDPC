@@ -63,7 +63,7 @@ look, bindable keys, XInput controllers, borderless fullscreen, settings in the 
    with the game's files. Only the NTSC-U build works: `game\default.xbe` must have SHA-256
    `DF2739C372D254A90AEECCF5971D12097F22D89FBB90DB021FDA96DD4DEB68F6`
    (PowerShell: `Get-FileHash game\default.xbe -Algorithm SHA256`).
-2. Extract `BlackDefinitiveHDPCv1.4.2.zip` into the `game` folder:
+2. Extract `BlackDefinitiveHDPCv1.4.3.zip` into the `game` folder:
 
    ```
    game\
@@ -188,6 +188,14 @@ Also in `game\black.ini`:
 | `skip_intro = 1` | skip the logo, credits and intro films at start (straight to PRESS START, then the main menu) |
 
 `black.exe --help` lists the command-line options.
+
+## Patch notes
+
+### v1.4.3
+- Saving: the profile save now finishes inside the port, a fix for the game freezing while saving on Steam Deck / Proton.
+- Audio: the volumes set in the sound options (main menu or pause menu) are kept in `black.ini` and no longer go back to
+  100% at every mission start (first start: sound effects 60%, music 40%).
+- Controller: in the default layout, D-pad down uses a health pack and D-pad right puts on the suppressor.
 
 ## Building from source
 
