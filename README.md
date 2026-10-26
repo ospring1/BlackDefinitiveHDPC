@@ -192,16 +192,6 @@ Also in `game\black.ini`:
 
 `black.exe --help` lists the command-line options.
 
-## Patch notes
-
-### v1.4.3
-- Saving: the profile save now finishes inside the port, a fix for the game freezing while saving on Steam Deck / Proton.
-- Audio: the volumes set in the sound options (main menu or pause menu) are kept in `black.ini` and no longer go back to
-  100% at every mission start (first start: sound effects 60%, music 40%).
-- Controller: in the default layout, D-pad down uses a health pack and D-pad right puts on the suppressor.
-- Updating: the zip no longer holds a `black.ini`, so extracting it over an older version keeps your settings (and, as
-  before, your saves).
-
 ## Building from source
 
 Visual Studio 2022 or 2026 (Build Tools are enough) with the C++ x86 tools, and CMake 3.24 or newer (it ships with
