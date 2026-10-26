@@ -71,7 +71,7 @@ look, bindable keys, XInput controllers, borderless fullscreen, settings in the 
      ...
      black.exe
      blackrt.dll
-     black.ini
+     black.default.ini
      mods\
    ```
 
@@ -80,6 +80,9 @@ look, bindable keys, XInput controllers, borderless fullscreen, settings in the 
 The port keeps saved games (`savedata\`), settings (`black.ini`), the log (`black.log`) and its menu files (`cache\`)
 in the `game` folder; the game's own files are never changed. A translated copy of the game (for example the
 Portuguese translation) works the same way, as long as `default.xbe` is the NTSC-U one.
+
+Updating: extract the new zip over the old version. Saved games and `black.ini` are never in the zip, so they are
+kept; `black.default.ini` only holds the first-start settings, used while there is no `black.ini` yet.
 
 ### Optional: HD texture pack
 
@@ -196,6 +199,8 @@ Also in `game\black.ini`:
 - Audio: the volumes set in the sound options (main menu or pause menu) are kept in `black.ini` and no longer go back to
   100% at every mission start (first start: sound effects 60%, music 40%).
 - Controller: in the default layout, D-pad down uses a health pack and D-pad right puts on the suppressor.
+- Updating: the zip no longer holds a `black.ini`, so extracting it over an older version keeps your settings (and, as
+  before, your saves).
 
 ## Building from source
 

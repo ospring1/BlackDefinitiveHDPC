@@ -42,7 +42,9 @@ void settings_load()
     FILE *f = nullptr;
     if (_wfopen_s(&f, ini_file().c_str(), L"r") || !f) {
         g_cfg.first_run = true; // no black.ini yet (autotune.cpp)
-        return;
+        // the release ships its first-start settings as black.default.ini, so an update never replaces a black.ini
+        std::wstring def = g_cfg.port_dir.empty() ? L"black.default.ini" : g_cfg.port_dir + L"\\black.default.ini";
+        if (_wfopen_s(&f, def.c_str(), L"r") || !f) return;
     }
     char line[256];
     while (fgets(line, sizeof line, f)) {
