@@ -20,8 +20,8 @@ parts of the Xbox it talks to (kernel, Direct3D 8, DirectSound, controller libra
 | Physics at high frame rates | Ragdolls, glass, recoil, weapon sway and aim zoom behave as at 30 fps; corpses and dropped weapons no longer freeze in mid-air. |
 | Crosshair | **HD crosshair**: the HUD texture rebuilt at 4x from your own game files with a sharp dot (white disc, black outline), mipmapped so the outline never flickers away. Colours set in `black.ini`: **green** normally, **blood red** over an enemy, and **black** over an object that can explode (as in the original game). |
 | Aiming | **Hold to aim** (aim while the button is held) or the original toggle, in PC SETTINGS > CONTROLS > AIM. |
-| Aim assist | AUTO-AIM: OFF, ON or **CONTROLLER ONLY** (default), in PC SETTINGS > CONTROLS: the pull towards enemies works with a controller and switches off as soon as the keyboard or mouse is used. |
-| Crouch | **Hold to crouch** (crouch while Ctrl is held), whatever the game profile says, in PC SETTINGS > CONTROLS > CROUCH. |
+| Aim assist | **Rewritten aim assist**: the view follows the enemy's body as it is in each frame and settles at the base of the neck (a small nudge up for a headshot), only live enemies in sight (never through walls or towards bodies thrown by explosions), the one nearest your aim first, with no jumping between targets. AUTO-AIM: OFF, ON or **CONTROLLER ONLY** (default), in PC SETTINGS > CONTROLS: it works with a controller and switches off as soon as the keyboard or mouse is used. |
+| Crouch | **Hold to crouch** on the keyboard (crouch while Ctrl is held), whatever the game profile says, in PC SETTINGS > CONTROLS > CROUCH. On the controller crouch toggles (press to crouch, press again to stand). |
 | Weapons | Keys **1** and **2** select the first or second weapon you carry; **Q** swaps between them. |
 | Walk | **Shift** to walk slowly, at 25% of full speed (`walk_speed` in `black.ini`). |
 | Audio | Sound effects start at 60% and music at 40%. The volumes you set in the game's sound options (main menu or pause menu) are kept in black.ini and stay the same at every mission start. |
@@ -63,7 +63,7 @@ look, bindable keys, XInput controllers, borderless fullscreen, settings in the 
    with the game's files. Only the NTSC-U build works: `game\default.xbe` must have SHA-256
    `DF2739C372D254A90AEECCF5971D12097F22D89FBB90DB021FDA96DD4DEB68F6`
    (PowerShell: `Get-FileHash game\default.xbe -Algorithm SHA256`).
-2. Extract `BlackDefinitiveHDPCv1.4.3.zip` into the `game` folder:
+2. Extract `BlackDefinitiveHDPCv1.5.zip` into the `game` folder:
 
    ```
    game\
@@ -167,7 +167,7 @@ Also in `game\black.ini`:
 | `reticle_colour = 00FF00` | crosshair colour (RRGGBB, or `game`) |
 | `reticle_enemy_colour = 8C0000` | crosshair colour over an enemy |
 | `walk_speed = 0.25` | share of full speed while walking (0.1 to 1.0) |
-| `crouch_hold = 1` | crouch while the key is held |
+| `crouch_hold = 1` | crouch while the key is held (keyboard; the controller toggles) |
 | `aim_hold = 1` | aim while the key is held |
 | `autoaim = 2` | 0 off, 1 on, 2 controller only |
 | `texture_pack =` | folder of an HD texture pack (empty = `game\mods\replacements`, `off` = none) |

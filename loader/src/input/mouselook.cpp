@@ -147,7 +147,9 @@ extern "C" void __cdecl ml_sway(uint8_t *ctrl)
     g_play_frame = std::max(1u, g_frame_count.load());
     // Crouch held, whatever the profile says: the player input (FUN_001EC450) toggles crouch on each press of the
     // crouch action while the profile's toggle option +0x102 is set, and crouches while it is held when it is clear.
-    if (g_cfg.crouch_hold) ctrl[0x102] = 0;
+    // The controller toggles (a press crouches, the next stands), as on the console; the keyboard follows CROUCH.
+    if (pad_in_use()) ctrl[0x102] = 1;
+    else if (g_cfg.crouch_hold) ctrl[0x102] = 0;
     uint32_t cam = *(const uint32_t *)(ctrl + 0x8C);
     if (cam) cheats_player((uint8_t *)(uintptr_t)cam); // PC SETTINGS > CHEATS
     uint32_t prof = cam ? *(const uint32_t *)(uintptr_t)(cam + 0x29C) : 0;
