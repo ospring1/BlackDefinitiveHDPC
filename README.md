@@ -21,7 +21,7 @@ parts of the Xbox it talks to (kernel, Direct3D 8, DirectSound, controller libra
 | Crosshair | **HD crosshair**: the HUD texture rebuilt at 4x from your own game files with a sharp dot (white disc, black outline), mipmapped so the outline never flickers away. Colours set in `black.ini`: **green** normally, **blood red** over an enemy, and **black** over an object that can explode (as in the original game). |
 | Aiming | **Hold to aim** (aim while the button is held) or the original toggle, in PC SETTINGS > CONTROLS > AIM. |
 | Aim assist | **Rewritten aim assist**: the view follows the enemy's body as it is in each frame and settles at the base of the neck (a small nudge up for a headshot), only live enemies in sight (never through walls or towards bodies thrown by explosions), the one nearest your aim first, with no jumping between targets. AUTO-AIM: OFF, ON or **CONTROLLER ONLY** (default), in PC SETTINGS > CONTROLS: it works with a controller and switches off as soon as the keyboard or mouse is used. |
-| Crouch | **Hold to crouch** on the keyboard (crouch while Ctrl is held), whatever the game profile says, in PC SETTINGS > CONTROLS > CROUCH. On the controller crouch toggles (press to crouch, press again to stand). |
+| Crouch | **Hold to crouch** on the keyboard (crouch while Ctrl is held), whatever the game profile says, in PC SETTINGS > CONTROLS > CROUCH. On the controller crouch **toggles** by default (press to crouch, press again to stand), or holds, in PC SETTINGS > INPUT > CONTROLLER CROUCH. |
 | Weapons | Keys **1** and **2** select the first or second weapon you carry; **Q** swaps between them. |
 | Walk | **Shift** to walk slowly, at 25% of full speed (`walk_speed` in `black.ini`). |
 | Audio | Sound effects start at 60% and music at 40%. The volumes you set in the game's sound options (main menu or pause menu) are kept in black.ini and stay the same at every mission start. |
@@ -137,7 +137,7 @@ In the game: Options > PC SETTINGS (main menu) and PC SETTINGS in the pause menu
 | AUDIO AND GAME | room reverb, skip any movie, movie subtitles, FPS counter, field of view, weapon field of view |
 | CONTROLS | mouse sensitivity, mouse inversion, auto-aim (off / on / controller only), aim (hold / toggle), crouch (hold / profile option), key bindings |
 | MODS | camera shake, reload blur, V-Sync, HD textures (from the next start), ambient occlusion, draw distance |
-| INPUT | input device (automatic, mouse/keyboard or controller prompts), controller sensitivity, language (from the next start) |
+| INPUT | input device (automatic, mouse/keyboard or controller prompts), controller sensitivity, controller crouch (toggle / hold), language (from the next start) |
 | CHEATS | unlock all, god mode, infinite health packs |
 
 The aspect ratio is only on the main menu's pages; everything else is also in the pause menu.
@@ -167,7 +167,8 @@ Also in `game\black.ini`:
 | `reticle_colour = 00FF00` | crosshair colour (RRGGBB, or `game`) |
 | `reticle_enemy_colour = 8C0000` | crosshair colour over an enemy |
 | `walk_speed = 0.25` | share of full speed while walking (0.1 to 1.0) |
-| `crouch_hold = 1` | crouch while the key is held (keyboard; the controller toggles) |
+| `crouch_hold = 1` | crouch while the key is held (keyboard) |
+| `crouch_pad_hold = 0` | the controller's crouch: 0 toggles, 1 crouch while held |
 | `aim_hold = 1` | aim while the key is held |
 | `autoaim = 2` | 0 off, 1 on, 2 controller only |
 | `texture_pack =` | folder of an HD texture pack (empty = `game\mods\replacements`, `off` = none) |

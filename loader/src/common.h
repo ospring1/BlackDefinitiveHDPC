@@ -86,6 +86,7 @@ struct Config {
     int language_next = -1;      // a menu choice for the next run (-1: none)
     int texture_pack_max = 2048; // black.ini texture_pack_max: larger pack textures are loaded from a smaller mip
     bool crouch_hold = true;   // crouch while the key is held, overriding the profile's toggle option (input/mouselook.cpp)
+    bool crouch_pad_hold = false; // the controller: crouch while held; default toggles (PC SETTINGS > INPUT > CONTROLLER CROUCH)
     float walk_speed = 0.25f;  // the walk key's share of a full stick push for the movement keys (black.ini walk_speed)
     bool timer_vblank = false; // --timer-vblank: free-running 59.94 Hz vblank instead of following the display
     bool display_vblank = false; // --display-vblank (tests): follow the display even with --background

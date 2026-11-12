@@ -76,6 +76,7 @@ void settings_load()
         // the release's black.ini says so: its first start counts as one (autotune.cpp); never written back
         else if (k == "first_start") g_cfg.first_run = v != 0;        else if (k == "aim_hold") g_cfg.aim_hold = v != 0;
         else if (k == "crouch_hold") g_cfg.crouch_hold = v != 0;
+        else if (k == "crouch_pad_hold") g_cfg.crouch_pad_hold = v != 0;
         else if (k == "hd_reticle") g_cfg.hd_reticle = v != 0;
         else if (k == "walk_speed") g_cfg.walk_speed = std::clamp(v, 0.1f, 1.0f);
         else if (k == "texture_pack") g_cfg.texture_pack = widen(trim_value(line));
@@ -143,6 +144,7 @@ void settings_save()
     fprintf(f, "mouse_sens = %.3f\nmouse_invert = %d\n", g_cfg.mouse_sens, g_cfg.mouse_invert ? 1 : 0);
     fprintf(f, "pad_sens = %.3f\n", g_cfg.pad_sens);
     fprintf(f, "sound_volume = %d\nmusic_volume = %d\n", g_cfg.sfx_volume, g_cfg.music_volume);    fprintf(f, "aim_hold = %d\ncrouch_hold = %d\nwalk_speed = %.2f\n", g_cfg.aim_hold ? 1 : 0, g_cfg.crouch_hold ? 1 : 0, g_cfg.walk_speed);
+    fprintf(f, "crouch_pad_hold = %d\n", g_cfg.crouch_pad_hold ? 1 : 0);
     fprintf(f, "hd_reticle = %d\n", g_cfg.hd_reticle ? 1 : 0);
     fprintf(f, "texture_pack = %s\ntexture_pack_max = %d\n", narrow(g_cfg.texture_pack).c_str(), g_cfg.texture_pack_max);
     if (g_cfg.reticle_colour >= 0) fprintf(f, "reticle_colour = %06X\n", g_cfg.reticle_colour);

@@ -296,13 +296,16 @@ const Row kRows[] = {
     // MODS (in LANGUAGE's old place): at once
     {"AMBIENT OCCLUSION", 3, [] { return g_cfg.ambient_occlusion; }, [](int i) { g_cfg.ambient_occlusion = i; },
      [](int i) { return std::wstring(i == 2 ? L"GTAO" : i ? L"SSAO" : L"OFF"); }},
+    // INPUT (after CONTROLLER SENSITIVITY): the controller's crouch, on its own (the keyboard's is CROUCH)
+    {"CONTROLLER CROUCH", 2, [] { return (int)g_cfg.crouch_pad_hold; }, [](int i) { g_cfg.crouch_pad_hold = i != 0; },
+     [](int i) { return std::wstring(i ? L"HOLD" : L"TOGGLE"); }},
 };
 constexpr int kRowN = sizeof kRows / sizeof kRows[0];
 constexpr int kKeyBindings = 15;
 constexpr int kAimMode = 16, kCrouchMode = 17, kWeaponFov = 18, kFpsCounter = 19, kSubtitles = 20;
 constexpr int kScale = 21, kAnisoRow = 22, kWindowRow = 23, kCameraShake = 24, kVsync = 25;
 constexpr int kReloadBlur = 26, kTextures = 27, kLanguage = 28, kDrawDistance = 29, kInputDevice = 30;
-constexpr int kCheatUnlock = 31, kCheatGod = 32, kCheatPacks = 33, kPadSens = 34, kOcclusion = 35;
+constexpr int kCheatUnlock = 31, kCheatGod = 32, kCheatPacks = 33, kPadSens = 34, kOcclusion = 35, kPadCrouch = 36;
 // Rows past the fixed ones are the mods found in <port>\mods: one ON/OFF line each (mods.h).
 int mod_count() { return (int)mods::list().size(); }
 
@@ -337,7 +340,7 @@ const Group &mods_group()
 // INPUT: the row below MODS on the PC SETTINGS page
 const Group &input_group()
 {
-    static const Group g = {"PCInput", lang::tr("INPUT"), {kInputDevice, kPadSens, kLanguage}};
+    static const Group g = {"PCInput", lang::tr("INPUT"), {kInputDevice, kPadSens, kPadCrouch, kLanguage}};
     return g;
 }
 
