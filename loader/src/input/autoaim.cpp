@@ -124,14 +124,30 @@ bool line_blocked(const float *from, const float *to, uint32_t self)
 
 constexpr float kNeck = 0.7f; // the aim point: this share of the way from the body's middle to its highest point (the head)
 
+// Still one of the AI characters the query walks (*0x2D1980 +0x79BC, +0x79B4 of them): a target held from an earlier
+// update may have been freed since (the end of a level frees them all).
+bool in_ai_list(uint32_t e)
+{
+    uint32_t list = *(const uint32_t *)(uintptr_t)0x002D1980;
+    if (!list) return false;
+    int n = *(const int32_t *)(uintptr_t)(list + 0x79B4);
+    const uint32_t *a = *(const uint32_t *const *)(uintptr_t)(list + 0x79BC);
+    for (int i = 0; a && i < n && i < 1024; i++)
+        if (a[i] == e) return true;
+    return false;
+}
+
+// A pointer into the game's memory: its 64 MB of RAM (0x80000000) or its image.
+bool game_pointer(uint32_t p) { return (p >= 0x80000000u && p < 0x84000000u) || (p >= 0x00010000u && p < 0x00588000u); }
+
 // The base of the neck, from the character's 11 skeleton points as the query computes them, this frame: the
 // middle of the points, moved toward the highest one (world Y is up).
 bool aim_point(uint32_t e, float *c)
 {
     uint32_t r = *(const uint32_t *)(uintptr_t)(e + 0xBC);
-    uint32_t skel = r ? *(const uint32_t *)(uintptr_t)(r + 0x40) : 0;
-    uint32_t bones = skel ? *(const uint32_t *)(uintptr_t)(skel + 0x30) : 0;
-    if (!bones) return false;
+    uint32_t skel = game_pointer(r) ? *(const uint32_t *)(uintptr_t)(r + 0x40) : 0;
+    uint32_t bones = game_pointer(skel) ? *(const uint32_t *)(uintptr_t)(skel + 0x30) : 0;
+    if (!game_pointer(bones)) return false;
     const float *m = (const float *)(uintptr_t)(e + 0x70);
     float mid[3] = {}, top[3] = {};
     for (int i = 0; i < 11; i++) {
@@ -142,7 +158,17 @@ bool aim_point(uint32_t e, float *c)
         if (i == 0 || p[1] > top[1]) memcpy(top, p, sizeof top);
     }
     for (int k = 0; k < 3; k++) c[k] = mid[k] + (top[k] - mid[k]) * kNeck;
-    return true;
+    return std::isfinite(c[0]) && std::isfinite(c[1]) && std::isfinite(c[2]);
+}
+
+// aim_point, but a character torn down under it (bad skeleton pointers) costs the pull, not the game.
+bool aim_point_safe(uint32_t e, float *c)
+{
+    __try {
+        return aim_point(e, c);
+    } __except (EXCEPTION_EXECUTE_HANDLER) {
+        return false;
+    }
 }
 
 // Turn the view toward the target's body: follow its angular motion since the last update, close part of the rest.
@@ -151,7 +177,7 @@ bool aim_point(uint32_t e, float *c)
 void pull(uint32_t chr, uint32_t e, bool same, float dt)
 {
     float c[3];
-    if (!aim_point(e, c)) {
+    if (!aim_point_safe(e, c)) {
         g_have_dir = false;
         return;
     }
@@ -224,7 +250,7 @@ void __cdecl choose(uint8_t *ctl)
     }
     // None in sight this update: the target of a moment ago stays briefly (it slipped out of the cone for a frame or
     // two), so the pull does not stutter on and off.
-    if (!pick && g_held && now < g_held_until && live_enemy(g_held)) pick = g_held;
+    if (!pick && g_held && now < g_held_until && in_ai_list(g_held) && live_enemy(g_held)) pick = g_held;
     else if (pick) g_held_until = now + kGraceMs;
     if (!pick || !chr) {
         g_held = 0;

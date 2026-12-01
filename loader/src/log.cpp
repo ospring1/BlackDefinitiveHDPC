@@ -13,12 +13,40 @@ static CRITICAL_SECTION g_log_cs;
 static FILE *g_log_file;
 static LARGE_INTEGER g_t0, g_freq;
 static bool g_log_ready;
+static std::wstring g_log_path;
+
+// path with "-<tag>" before its extension: black.log -> black-1.log
+static std::wstring log_variant(const std::wstring &path, const std::wstring &tag)
+{
+    size_t slash = path.find_last_of(L"\\/"), dot = path.rfind(L'.');
+    if (dot == std::wstring::npos || (slash != std::wstring::npos && dot < slash)) dot = path.size();
+    return path.substr(0, dot) + L"-" + tag + path.substr(dot);
+}
+
+void log_keep_crash()
+{
+    if (g_log_path.empty()) return;
+    SYSTEMTIME st;
+    GetLocalTime(&st);
+    wchar_t stamp[32];
+    swprintf(stamp, 32, L"crash-%04u%02u%02u-%02u%02u%02u", st.wYear, st.wMonth, st.wDay, st.wHour, st.wMinute, st.wSecond);
+    std::wstring dst = log_variant(g_log_path, stamp);
+    EnterCriticalSection(&g_log_cs);
+    if (g_log_file) fflush(g_log_file);
+    LeaveCriticalSection(&g_log_cs);
+    if (CopyFileW(g_log_path.c_str(), dst.c_str(), FALSE)) logc("the log is kept as %s", narrow(dst).c_str());
+}
 
 void log_init(const std::wstring &path)
 {
+    g_log_path = path;
     InitializeCriticalSection(&g_log_cs);
     QueryPerformanceFrequency(&g_freq);
     QueryPerformanceCounter(&g_t0);
+    // The two sessions before are kept (black-1.log the last, black-2.log the one before it), so the log of a crash
+    // is still there after the game is started again; a crash also leaves its own copy (log_keep_crash).
+    MoveFileExW(log_variant(path, L"1").c_str(), log_variant(path, L"2").c_str(), MOVEFILE_REPLACE_EXISTING);
+    MoveFileExW(path.c_str(), log_variant(path, L"1").c_str(), MOVEFILE_REPLACE_EXISTING);
     g_log_file = _wfopen(path.c_str(), L"w");
     g_log_ready = true;
 }
@@ -78,6 +106,7 @@ void fatal(const char *fmt, ...)
     vsnprintf(msg, sizeof msg, fmt, ap);
     va_end(ap);
     logc("FATAL: %s", msg);
+    log_keep_crash();
     fflush(stdout);
     TerminateProcess(GetCurrentProcess(), 3);
     for (;;) {

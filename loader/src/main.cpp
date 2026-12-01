@@ -575,6 +575,7 @@ extern "C" __declspec(dllexport) int __cdecl BlackMain(void *reserve, unsigned r
     int code = run(reserve, reserve_size);
     if (!g_image_mapped) return code; // --info, bad arguments, or failure before the stub was overwritten
     logc("exiting with code %d", code);
+    if (code != 0 && code != 5) log_keep_crash(); // 5: --timeout (tests)
     fflush(stdout);
     // The caller's code has been replaced by the XBE, and game threads may hold locks: terminate here.
     TerminateProcess(GetCurrentProcess(), (UINT)code);

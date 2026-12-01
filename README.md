@@ -63,7 +63,7 @@ look, bindable keys, XInput controllers, borderless fullscreen, settings in the 
    with the game's files. Only the NTSC-U build works: `game\default.xbe` must have SHA-256
    `DF2739C372D254A90AEECCF5971D12097F22D89FBB90DB021FDA96DD4DEB68F6`
    (PowerShell: `Get-FileHash game\default.xbe -Algorithm SHA256`).
-2. Extract `BlackDefinitiveHDPCv1.5.zip` into the `game` folder:
+2. Extract `BlackDefinitiveHDPCv2.0.zip` into the `game` folder:
 
    ```
    game\
@@ -77,7 +77,8 @@ look, bindable keys, XInput controllers, borderless fullscreen, settings in the 
 
 3. Start `game\black.exe`.
 
-The port keeps saved games (`savedata\`), settings (`black.ini`), the log (`black.log`) and its menu files (`cache\`)
+The port keeps saved games (`savedata\`), settings (`black.ini`), the log (`black.log`, with the two sessions before
+it in `black-1.log` and `black-2.log`) and its menu files (`cache\`)
 in the `game` folder; the game's own files are never changed. A translated copy of the game (for example the
 Portuguese translation) works the same way, as long as `default.xbe` is the NTSC-U one.
 

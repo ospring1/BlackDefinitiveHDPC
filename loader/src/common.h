@@ -165,6 +165,7 @@ void logf(const char *fmt, ...); // the log file (and the console with --verbose
 void logv(const char *fmt, va_list ap);
 void logc(const char *fmt, ...); // the log file and the console: startup, setup errors, exit, crashes
 [[noreturn]] void fatal(const char *fmt, ...);
+void log_keep_crash(); // a copy of the log that later starts leave alone: black-crash-<date>-<time>.log
 std::string narrow(const std::wstring &w);
 std::wstring widen(const std::string &s);
 std::wstring host_full_path(const std::wstring &p); // absolute (kernel/k_file.cpp)
