@@ -32,6 +32,7 @@ constexpr uint32_t VSH_MAGIC = 0x48535658;
 inline bool vs_is_fvf(uint32_t handle) { return (handle & 1) == 0; }
 inline VertexShader *vs_from_handle(uint32_t handle)
 {
+    if (vs_is_fvf(handle)) return nullptr; // an FVF code (0x444, ...), not a pointer: reading it crashed
     auto *v = (VertexShader *)(uintptr_t)(handle & ~1u);
     return (v && v->magic == VSH_MAGIC) ? v : nullptr;
 }

@@ -63,7 +63,7 @@ look, bindable keys, XInput controllers, borderless fullscreen, settings in the 
    with the game's files. Only the NTSC-U build works: `game\default.xbe` must have SHA-256
    `DF2739C372D254A90AEECCF5971D12097F22D89FBB90DB021FDA96DD4DEB68F6`
    (PowerShell: `Get-FileHash game\default.xbe -Algorithm SHA256`).
-2. Extract `BlackDefinitiveHDPCv2.0.zip` into the `game` folder:
+2. Extract `BlackDefinitiveHDPCv2.1.zip` into the `game` folder:
 
    ```
    game\

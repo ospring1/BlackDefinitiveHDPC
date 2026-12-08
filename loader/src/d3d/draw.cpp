@@ -275,6 +275,9 @@ bool hud169_precheck(uint32_t count, const uint8_t *up, uint32_t up_stride)
     if (!bindings::in_play()) return false;
     const Viewport &v = g_st.viewport;
     if (v.X || v.Y || v.Width != 640 || v.Height != 480) return false;
+    // Only programmable shaders' declarations are read here; an FVF draw (the end of the docks draws one in play)
+    // is left as it is.
+    if (vs_is_fvf(g_st.vertex_shader)) return false;
     const VertexShader *vs = vs_from_handle(g_st.vertex_shader);
     if (!vs) return false;
     for (uint32_t e = 0; e < vs->num_elements; e++) {
